@@ -1,0 +1,119 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+
+struct Node {
+    int data;
+    struct Node *left, *right;
+};
+
+
+
+struct Node* createNode(int data) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->data = data;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+
+struct Node* insertBST(struct Node* root, int data) {
+    if (root == NULL) return createNode(data);
+    if (data < root->data)
+        root->left = insertBST(root->left, data);
+    else
+        root->right = insertBST(root->right, data);
+    return root;
+}
+
+void inorder(struct Node* root) {
+    if (root) {
+        inorder(root->left);
+        printf("%d", root->data);
+        inorder(root->right);
+    }
+}
+
+void postorder(struct Node* root) {
+    if (root) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d", root->data);
+    }
+}
+-
+
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+void heapify(int arr[], int n, int i, int isMax) {
+    int target = i;
+    int l = 2 * i + 1;
+    int r = 2 * i + 2;
+
+    if (isMax) {
+        if (l < n && arr[l] > arr[target]) target = l;
+        if (r < n && arr[r] > arr[target]) target = r;
+    } else {
+        if (l < n && arr[l] < arr[target]) target = l;
+        if (r < n && arr[r] < arr[target]) target = r;
+    }
+
+    if (target != i) {
+        swap(&arr[i], &arr[target]);
+        heapify(arr, n, target, isMax);
+    }
+}
+
+int main() {
+    int roll[5];
+    int heapArr[5];
+    struct Node* root = NULL;
+    long long full_roll = 0;
+
+    // 1. Input last 5 digits [cite: 89]
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &roll[i]);
+        heapArr[i] = roll[i]; // 2. Preserve original copy [cite: 90]
+        full_roll = full_roll * 10 + roll[i];
+    }
+
+  
+    for (int i = 0; i < 5; i++) {
+        root = insertBST(root, roll[i]);
+    }
+
+    
+    inorder(root);
+    printf("\n");
+
+    postorder(root);
+    printf("\n");
+
+    
+    int isMax = (full_roll % 2 != 0); // %2=0 Min, %2=1 Max 
+    for (int i = 5 / 2 - 1; i >= 0; i--) {
+        heapify(heapArr, 5, i, isMax);
+    }
+
+   
+    for (int i = 0; i < 5; i++) printf("%d", heapArr[i]);
+    printf("\n");
+
+  
+    int deleted = heapArr[0];
+    heapArr[0] = heapArr[4]; 
+    int currentSize = 4;
+    heapify(heapArr, currentSize, 0, isMax);
+
+    
+    printf("%d\n", deleted);
+
+    for (int i = 0; i < currentSize; i++) printf("%d", heapArr[i]);
+    printf("\n");
+
+    return 0;
+}
